@@ -1,6 +1,13 @@
-%%metro title: MethylSeq
-%%metro style: nfcore
-%%metro legend: bl
+%%metro title: MethylSeq (TOBI lab version)
+%%metro style: default
+%%metro stroke_scale: 1.4
+%%metro font_scale: 1.25
+%%metro output: methylseq_metro.svg, methylseq_metro.html | animate=true
+%%metro legend: 15,290
+%%metro grid: preprocessing | 0,0
+%%metro grid: bismark_wf | 1,0
+%%metro grid: bwameth_wf | 1,1
+%%metro grid: qc_reporting | 0,2
 %%metro line: bismark | Bismark (default) | #2196F3
 %%metro line: bwameth | bwa-meth | #E53935
 %%metro files: reads_in | FASTQ | Samplesheet
@@ -15,7 +22,6 @@
 %%metro marker_legend: circle, open | Optional step
 %%metro process_scope: NFCORE_METHYLSEQ:METHYLSEQ
 %%metro process: cat_fastq | CAT_FASTQ
-%%metro process: fastqc | FASTQC
 %%metro process: trimgalore | TRIMGALORE
 %%metro process: bismark_genomeprep | PREPARE_GENOME:BISMARK_GENOMEPREPARATION
 %%metro process: bwameth_index | PREPARE_GENOME:BWAMETH_INDEX
@@ -47,15 +53,12 @@ graph LR
     subgraph preprocessing [Pre-processing]
         reads_in[ ]
         cat_fastq[cat fastq]
-        fastqc[FastQC]
-        trimgalore[Trim Galore!]
+        trimgalore[Trim Galore! + FastQC raw/trimmed]
 
         reads_in -->|bismark| cat_fastq
         reads_in -->|bwameth| cat_fastq
-        cat_fastq -->|bismark| fastqc
-        cat_fastq -->|bwameth| fastqc
-        fastqc -->|bismark| trimgalore
-        fastqc -->|bwameth| trimgalore
+        cat_fastq -->|bismark| trimgalore
+        cat_fastq -->|bwameth| trimgalore
     end
 
     subgraph bismark_wf [Bismark: align and call methylation]
@@ -103,6 +106,7 @@ graph LR
     end
 
     subgraph qc_reporting [QC and reporting]
+        %%metro direction: RL
         qualimap[Qualimap BamQC]
         preseq[Preseq lc_extrap]
         methurator[Methurator]
@@ -124,3 +128,5 @@ graph LR
     trimgalore -->|bwameth| bwameth_align
     bismark_sort -->|bismark| qualimap
     methyldackel_mbias -->|bwameth| qualimap
+
+%%metro edits: {"version":1,"nf_metro_version":"3.3.0","edits":[{"op":"move_section","section":"preprocessing","before":[152.375,138.0],"after":[15.0,138.0]}]}
