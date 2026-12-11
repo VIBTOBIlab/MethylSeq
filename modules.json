@@ -127,7 +127,7 @@
                     },
                     "trimgalore": {
                         "branch": "master",
-                        "git_sha": "6b4353bb630d17b9e6099c4b8dd281532ecb718e",
+                        "git_sha": "7c9fc973d3dc48d9bf23b0122a7a3cb6f9317a3b",
                         "installed_by": ["modules"]
                     },
                     "untar": {

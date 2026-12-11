@@ -85,11 +85,15 @@ workflow METHYLSEQ {
     def ch_cat_fastq = CAT_FASTQ.out.reads.mix(ch_fastq.single)
 
     //
-    // MODULE: Run FastQC
+    // MODULE: Run FastQC (with trimming, Trim Galore writes the raw and trimmed reports in one pass)
     //
-    FASTQC (
-        ch_cat_fastq
-    )
+    def ch_fastqc_zip = channel.empty()
+    if (params.skip_trimming) {
+        FASTQC (
+            ch_cat_fastq
+        )
+        ch_fastqc_zip = FASTQC.out.zip
+    }
 
     //
     // MODULE: Run TrimGalore!
@@ -219,15 +223,20 @@ workflow METHYLSEQ {
         ch_multiqc_files = ch_multiqc_files.mix(QUALIMAP_BAMQC.out.results.collect{ _meta, results -> results }.ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(ch_aligner_mqc.ifEmpty([]))
         if (!params.skip_trimming) {
-            ch_multiqc_files = ch_multiqc_files.mix(TRIMGALORE.out.log.collect{ _meta, log -> log })
+            ch_multiqc_files = ch_multiqc_files.mix(TRIMGALORE.out.json.collect{ _meta, reports -> reports }.ifEmpty([]))
+            ch_multiqc_files = ch_multiqc_files.mix(TRIMGALORE.out.zip.collect{ _meta, zips -> zips }.ifEmpty([]))
         }
         if (!params.skip_preseq && !params.rrbs) {
             ch_multiqc_files = ch_multiqc_files.mix(PRESEQ_LCEXTRAP.out.log.collect{ _meta, log -> log }.ifEmpty([]))
         }
-        ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect{ _meta, zip -> zip }.ifEmpty([]))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_fastqc_zip.collect{ _meta, zip -> zip }.ifEmpty([]))
 
-        // The pipeline MultiQC config is always used, a custom config is applied on top of it
+        // The pipeline MultiQC config is always used, a custom config is applied on top of it.
+        // The raw/trimmed FastQC sections apply only when Trim Galore writes both reports
         def multiqc_configs = [ file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true) ]
+        if (!params.skip_trimming) {
+            multiqc_configs << file("${projectDir}/assets/multiqc_config_trimgalore_fastqc.yml", checkIfExists: true)
+        }
         if (multiqc_config) {
             multiqc_configs << file(multiqc_config, checkIfExists: true)
         }

@@ -109,6 +109,11 @@ workflow PIPELINE_INITIALISATION {
                 return [ meta + [ id: id ], fastq ]
         }
         .groupTuple(by: [0])
+        .map {
+            meta, fastq ->
+                checkRawFastqcNames(meta, fastq)
+                return [ meta, fastq ]
+        }
         .set { ch_samplesheet }
 
     emit:
@@ -188,6 +193,22 @@ def validateInputParameters() {
 //
 // Get attribute from genome config file e.g. fasta
 //
+//
+// Trim Galore's --fastqc_raw stages each input as <sample>[_1|_2]_raw.fastq.gz and refuses to overwrite it.
+// Only a sample with one run is affected: CAT_FASTQ renames the merged files
+//
+def checkRawFastqcNames(meta, fastq) {
+    if (params.skip_trimming || fastq.size() != 1) {
+        return
+    }
+    def id = meta.id
+    def aliases = meta.single_end ? ["${id}_raw.fastq.gz".toString()] : ["${id}_1_raw.fastq.gz".toString(), "${id}_2_raw.fastq.gz".toString()]
+    def clashing = fastq.flatten().collect { reads -> file(reads).name }.findAll { name -> name in aliases }
+    if (clashing) {
+        error("Please check input samplesheet -> sample ${id}: rename ${clashing.join(' and ')}, the name Trim Galore uses for its raw FastQC report, or trimming fails.")
+    }
+}
+
 def getGenomeAttribute(attribute) {
     if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
         if (params.genomes[ params.genome ].containsKey(attribute)) {

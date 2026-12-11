@@ -24,9 +24,6 @@
                 "CAT_FASTQ": {
                     "cat": 9.5
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
                 "PICARD_MARKOPTICALDUPLICATES": {
                     "picard": "3.0.0"
                 },
@@ -46,14 +43,14 @@
                     "samtools": 1.24
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "VIBTOBIlab/MethylSeq": "v3.0.0"
                 }
             }
         ],
-        "timestamp": "2026-11-22T14:05:18.619207",
+        "timestamp": "2026-12-11T11:50:34.425847",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.6"

@@ -9,5 +9,7 @@ reports:
     display: "Bismark sample report"
   "*_val_*_fastqc.html":
     display: "FastQC report, after trimming"
-  "*_fastqc.html":
+  "*_raw_fastqc.html":
+    display: "FastQC report, before trimming"
+  "fastqc/*_fastqc.html":
     display: "FastQC report, before trimming"

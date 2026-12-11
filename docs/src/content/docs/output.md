@@ -44,12 +44,14 @@ The files depend on the workflow that is run: `<aligner>` in the paths below is 
 <summary>Output files</summary>
 
 - `fastqc/`
-  - `*_fastqc.html`: FastQC report with the quality metrics of the raw reads.
-  - `zips/*_fastqc.zip`: archive with the FastQC report, a tab-delimited data file and the plot images.
+  - `*_raw_fastqc.html`: FastQC report with the quality metrics of the raw reads (`*_fastqc.html` with `--skip_trimming`).
+  - `zips/*_raw_fastqc.zip`: archive with the FastQC report, a tab-delimited data file and the plot images (`zips/*_fastqc.zip` with `--skip_trimming`).
 
 </details>
 
 [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics of the sequenced reads: the distribution of the quality scores, the per base sequence content (%A/T/G/C), the adapter contamination and the overrepresented sequences. See the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/) for more information.
+
+When trimming runs, Trim Galore writes these reports with its bundled FastQC engine before trimming, in the same pass over the reads as the trimming and the FastQC of the trimmed reads, so their names end in `_raw_fastqc`. With `--skip_trimming`, the pipeline runs FastQC itself and the names end in `_fastqc`. MultiQC shows the two sets of reports as _FastQC (raw)_ and _FastQC (trimmed)_.
 
 ![MultiQC - FastQC sequence counts plot](../../assets/mqc_fastqc_counts.png)
 
@@ -70,12 +72,12 @@ These plots are generated from the raw reads, which may contain adapter sequence
 
 - `trimgalore/`
   - `*_val_1.fq.gz`, `*_val_2.fq.gz` (paired-end) or `*_trimmed.fq.gz` (single-end): trimmed reads. Only saved with `--save_trimmed`.
-  - `logs/*_trimming_report.txt`: trimming report, with the parameters used.
+  - `logs/*_trimming_report.txt`, `logs/*_trimming_report.json`: trimming report as text and JSON, with the parameters used.
   - `fastqc/*_fastqc.html`, `fastqc/zips/*_fastqc.zip`: FastQC reports of the trimmed reads.
 
 </details>
 
-[Trim Galore!](http://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) removes the adapter sequences and the low-quality regions of the reads with [Cutadapt](https://github.com/marcelm/cutadapt), then runs FastQC on the trimmed reads. MultiQC reports the percentage of bases removed in the _General Statistics_ table, together with a plot of where the reads were trimmed.
+[Trim Galore!](http://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) removes the adapter sequences and the low-quality regions of the reads, and runs FastQC on the reads before (see [FastQC](#fastqc)) and after trimming. MultiQC reads the JSON trimming reports and reports the percentage of bases removed in the _General Statistics_ table, together with a plot of where the reads were trimmed.
 
 ## Reference genome
 

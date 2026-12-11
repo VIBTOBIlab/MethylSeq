@@ -33,8 +33,8 @@ An [interactive version of the metro map](https://htmlpreview.github.io/?https:/
 | -------------------------------------------- | --------------------- | --------------------- |
 | Generate Reference Genome Index _(optional)_ | Bismark               | bwa-meth              |
 | Merge re-sequenced FastQ files               | cat                   | cat                   |
-| Raw data QC                                  | FastQC                | FastQC                |
 | Adapter sequence trimming                    | Trim Galore!          | Trim Galore!          |
+| Raw and trimmed data QC                      | FastQC (Trim Galore!) | FastQC (Trim Galore!) |
 | Align Reads                                  | Bismark               | bwa-meth              |
 | Filter Non Conversion                        | Bismark               | -                     |
 | Deduplicate Alignments                       | Bismark               | Picard MarkDuplicates |

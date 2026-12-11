@@ -12,9 +12,6 @@
                 "CAT_FASTQ": {
                     "cat": 9.5
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
                 "METHYLDACKEL_EXTRACT": {
                     "methyldackel": "0.6.1"
                 },
@@ -43,14 +40,14 @@
                     "samtools": 1.24
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.6.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "VIBTOBIlab/MethylSeq": "v3.0.0"
                 }
             }
         ],
-        "timestamp": "2026-11-22T14:12:12.768609",
+        "timestamp": "2026-12-11T11:56:30.036785",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.6"
